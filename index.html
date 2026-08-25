@@ -78,6 +78,7 @@ h1{font-size:38px; font-weight:700; letter-spacing:.01em; line-height:1}
 .card-hd h2{font-size:19px; font-weight:600; letter-spacing:.05em; text-transform:uppercase}
 .card-bd{padding:16px}
 .hint{font-size:12.5px; color:var(--ink-3)}
+.hd-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
 
 /* ---- formulários ---- */
 label{display:block; font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-3); margin-bottom:5px}
@@ -245,7 +246,7 @@ footer{margin-top:26px; font-size:12.5px; color:var(--ink-3); text-align:center}
 
         <div class="row-actions">
           <button type="button" class="btn btn-sm" id="b-link">Copiar link do grupo</button>
-          <span class="hint" id="hint-link">manda o elenco junto</span>
+          <span class="hint" id="hint-link">manda o elenco e as notas</span>
         </div>
         <div class="sheet" id="link-sheet">
           <label for="link-txt">Copie e mande no grupo</label>
@@ -300,8 +301,9 @@ footer{margin-top:26px; font-size:12.5px; color:var(--ink-3); text-align:center}
       <section class="card" id="res-card" style="display:none">
         <div class="card-hd">
           <h2>Times</h2>
-          <div style="display:flex; gap:8px">
-            <button type="button" class="btn btn-sm" id="b-copiar">Copiar</button>
+          <div class="hd-actions">
+            <button type="button" class="btn btn-sm" id="b-copiar">Copiar times</button>
+            <button type="button" class="btn btn-sm" id="b-copiar-notas">Com notas</button>
             <button type="button" class="btn btn-sm" id="b-resortear">Sortear de novo</button>
           </div>
         </div>
@@ -309,7 +311,7 @@ footer{margin-top:26px; font-size:12.5px; color:var(--ink-3); text-align:center}
           <div class="summary" id="summary"></div>
           <div class="teams" id="teams"></div>
           <div class="sheet" id="sheet">
-            <label for="sheet-txt">Copie daqui</label>
+            <label for="sheet-txt" id="sheet-lbl">Copie daqui</label>
             <textarea id="sheet-txt" readonly rows="8"></textarea>
           </div>
         </div>
@@ -754,15 +756,16 @@ footer{margin-top:26px; font-size:12.5px; color:var(--ink-3); text-align:center}
     $("sheet").classList.remove("on");
   }
 
-  function textoResultado(){
+  function textoResultado(comNotas){
     var r = estado.result;
     if(!r) return "";
+    var linha = function(p){ return comNotas ? "  " + p.nome + " " + fmt(p.nota) : "  " + p.nome; };
     var linhas = r.times.map(function(t,k){
-      return "Time " + LETRAS[k] + " (média " + fmt(media(t)) + ")\n" +
-        t.map(function(p){ return "  " + p.nome + " " + fmt(p.nota); }).join("\n");
+      var cab = "Time " + LETRAS[k] + (comNotas ? " (média " + fmt(media(t)) + ")" : "");
+      return cab + "\n" + t.map(linha).join("\n");
     });
     if(r.banco && r.banco.length){
-      linhas.push("Fora\n" + r.banco.map(function(p){ return "  " + p.nome + " " + fmt(p.nota); }).join("\n"));
+      linhas.push("Fora\n" + r.banco.map(linha).join("\n"));
     }
     return "Vôlei Entre Amigos\n\n" + linhas.join("\n\n");
   }
@@ -877,20 +880,27 @@ footer{margin-top:26px; font-size:12.5px; color:var(--ink-3); text-align:center}
     }catch(e){ fallback(); }
   });
 
-  $("b-copiar").addEventListener("click", function(){
-    var txt = textoResultado(), sheet = $("sheet"), btn = $("b-copiar");
+  function copiarTimes(btn, rotulo, comNotas){
+    var txt = textoResultado(comNotas);
     function fallback(){
-      sheet.classList.add("on");
+      $("sheet").classList.add("on");
+      $("sheet-lbl").textContent = comNotas ? "Copie daqui (com as notas)" : "Copie daqui";
       $("sheet-txt").value = txt;
       $("sheet-txt").select();
-      btn.textContent = "Copiar";
+      btn.textContent = rotulo;
     }
     try{
       navigator.clipboard.writeText(txt).then(function(){
         btn.textContent = "Copiado";
-        setTimeout(function(){ btn.textContent = "Copiar"; }, 1600);
+        setTimeout(function(){ btn.textContent = rotulo; }, 1600);
       }, fallback);
     }catch(e){ fallback(); }
+  }
+  $("b-copiar").addEventListener("click", function(){
+    copiarTimes($("b-copiar"), "Copiar times", false);   // só os nomes: é o que vai pro grupo
+  });
+  $("b-copiar-notas").addEventListener("click", function(){
+    copiarTimes($("b-copiar-notas"), "Com notas", true);
   });
 
   /* ---------- início ---------- */
