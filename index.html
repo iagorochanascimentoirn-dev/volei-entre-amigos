@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cadastre o pessoal com nota, marque quem veio e sorteie times equilibrados de vôlei.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#12A0E5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ctext y=%2226%22 font-size=%2226%22%3E%F0%9F%8F%90%3C/text%3E%3C/svg%3E">
+<title>Vôlei Entre Amigos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style id="css">
+:root{
+  --ground:#EEF3F7; --surface:#FFFFFF; --surface-2:#E3EBF2; --line:#CFDAE4; --line-soft:#E2E9F0;
+  --ink:#0B1218; --ink-2:#465563; --ink-3:#78889A;
+  --accent:#0A6FA8; --accent-ink:#FFFFFF; --accent-soft:#D5E9F7; --vivid:#12A0E5; --vivid-ink:#0A80C2;
+  --sand:#B07C10; --good:#127A63; --warn:#A85F1B; --danger:#A93226;
+  --t1:#12A0E5; --t2:#12417E; --t3:#0E8B8B; --t4:#5C6F87; --t5:#5A4FB5; --t6:#A8720F;
+  --shadow:0 1px 2px rgba(11,18,24,.07), 0 10px 26px -18px rgba(11,18,24,.35);
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#080C10; --surface:#101820; --surface-2:#17222C; --line:#243440; --line-soft:#1B2732;
+    --ink:#EDF3F8; --ink-2:#9EAFBE; --ink-3:#6D8090;
+    --accent:#12A0E5; --accent-ink:#04121C; --accent-soft:#0B2E45; --vivid:#3FBBF5; --vivid-ink:#3FBBF5;
+    --sand:#E3B23C; --good:#3BB894; --warn:#DE9350; --danger:#E0705F;
+    --t1:#3FBBF5; --t2:#5C8FE0; --t3:#35BDB0; --t4:#8FA6BC; --t5:#9B8CF0; --t6:#E3B23C;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 34px -20px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+    --ground:#080C10; --surface:#101820; --surface-2:#17222C; --line:#243440; --line-soft:#1B2732;
+    --ink:#EDF3F8; --ink-2:#9EAFBE; --ink-3:#6D8090;
+    --accent:#12A0E5; --accent-ink:#04121C; --accent-soft:#0B2E45; --vivid:#3FBBF5; --vivid-ink:#3FBBF5;
+    --sand:#E3B23C; --good:#3BB894; --warn:#DE9350; --danger:#E0705F;
+    --t1:#3FBBF5; --t2:#5C8FE0; --t3:#35BDB0; --t4:#8FA6BC; --t5:#9B8CF0; --t6:#E3B23C;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 12px 34px -20px rgba(0,0,0,.9);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"Public Sans","Segoe UI",system-ui,sans-serif; font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0; font-family:"Barlow Condensed","Arial Narrow",sans-serif; text-wrap:balance}
+button,input,select,textarea{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+
+.wrap{max-width:1120px; margin:0 auto; padding:28px 20px 72px}
+
+/* ---- cabeçalho ---- */
+.top{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:22px}
+.brand{display:flex; align-items:center; gap:14px}
+.net{width:46px; height:46px; flex:none}
+h1{font-size:38px; font-weight:700; letter-spacing:.01em; line-height:1}
+.h1-2{color:var(--vivid-ink)}
+.eyebrow{margin:1px 0 0; font-family:"Barlow Condensed",sans-serif; font-size:13px; font-weight:600;
+  letter-spacing:.42em; text-transform:uppercase; color:var(--ink-3)}
+.tag{color:var(--ink-2); font-size:13.5px; margin-top:7px; max-width:46ch}
+.counts{display:flex; gap:8px; flex-wrap:wrap}
+.chip{
+  display:inline-flex; align-items:baseline; gap:6px; background:var(--surface); border:1px solid var(--line);
+  border-radius:999px; padding:6px 13px; box-shadow:var(--shadow);
+}
+.chip b{font-family:"IBM Plex Mono",monospace; font-size:15px; font-variant-numeric:tabular-nums}
+.chip span{font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-3)}
+
+/* ---- estrutura ---- */
+.cols{display:grid; grid-template-columns:minmax(0,360px) minmax(0,1fr); gap:20px; align-items:start}
+@media (max-width:880px){.cols{grid-template-columns:1fr}}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
+.card + .card{margin-top:20px}
+.card-hd{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-bottom:1px solid var(--line-soft)}
+.card-hd h2{font-size:19px; font-weight:600; letter-spacing:.05em; text-transform:uppercase}
+.card-bd{padding:16px}
+.hint{font-size:12.5px; color:var(--ink-3)}
+
+/* ---- formulários ---- */
+label{display:block; font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-3); margin-bottom:5px}
+input[type=text], input[type=number], textarea{
+  width:100%; background:var(--surface); border:1px solid var(--line); border-radius:8px;
+  padding:9px 11px; transition:border-color .15s;
+}
+input[type=number]{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums}
+input:hover, textarea:hover{border-color:var(--ink-3)}
+input:focus, textarea:focus{border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{resize:vertical; min-height:96px; font-size:14px}
+.form-row{display:grid; grid-template-columns:1fr 84px; gap:10px; align-items:end}
+
+.btn{
+  border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+  border-radius:8px; padding:9px 14px; cursor:pointer; font-weight:500;
+  transition:background .15s, border-color .15s, transform .05s;
+}
+.btn:hover{border-color:var(--ink-3)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600}
+.btn-primary:hover{filter:brightness(1.08); border-color:var(--accent)}
+.btn-wide{width:100%; padding:13px; font-family:"Barlow Condensed",sans-serif; font-size:21px; letter-spacing:.08em; text-transform:uppercase}
+.btn-sm{padding:5px 10px; font-size:13px; border-radius:7px}
+.btn-ghost{background:none; border-color:transparent; color:var(--ink-2)}
+.btn-ghost:hover{background:var(--surface-2); border-color:var(--line)}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.row-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+
+.msg{font-size:13px; margin-top:10px; min-height:1.2em}
+.msg.err{color:var(--danger)}
+.msg.ok{color:var(--good)}
+
+/* ---- elenco ---- */
+.roster{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column;
+  max-height:min(46vh,420px); overflow-y:auto; border:1px solid var(--line-soft); border-radius:8px}
+.roster:empty{display:none}
+.pl{display:grid; grid-template-columns:auto 1fr 62px auto; gap:10px; align-items:center; padding:7px 10px; border-bottom:1px solid var(--line-soft)}
+.pl:last-child{border-bottom:none}
+.pl.out{opacity:.42}
+.pl input[type=checkbox]{width:17px; height:17px; accent-color:var(--accent); cursor:pointer; margin:0}
+.pl-name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer}
+.pl input[type=number]{padding:4px 6px; text-align:center; font-size:13.5px}
+.pl .btn-ghost{padding:3px 8px; color:var(--ink-3)}
+.pl .btn-ghost:hover{color:var(--danger)}
+.empty{text-align:center; color:var(--ink-3); font-size:13.5px; padding:22px 10px; border:1px dashed var(--line); border-radius:8px; margin-top:14px}
+
+/* ---- configuração ---- */
+.sizes{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.size{
+  flex:1; min-width:58px; text-align:center; cursor:pointer; background:var(--surface-2);
+  border:1px solid var(--line); border-radius:8px; padding:8px 4px 6px;
+}
+.size:hover{border-color:var(--ink-3)}
+.size[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.size b{display:block; font-family:"Barlow Condensed",sans-serif; font-size:24px; line-height:1}
+.size span{font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; opacity:.75}
+.opt{display:flex; align-items:center; gap:9px; font-size:13.5px; color:var(--ink-2); margin:2px 0 16px; cursor:pointer}
+.opt input{width:16px; height:16px; accent-color:var(--accent); margin:0}
+
+/* ---- resultado ---- */
+.summary{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+.balance{display:inline-flex; align-items:center; gap:7px; font-size:13px; padding:5px 11px; border-radius:999px;
+  background:var(--surface-2); border:1px solid var(--line)}
+.balance i{width:8px; height:8px; border-radius:50%; background:var(--good); font-style:normal}
+.balance.mid i{background:var(--warn)}
+.balance b{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums}
+
+.teams{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px}
+.team{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; box-shadow:var(--shadow)}
+.team-hd{display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:11px 13px 9px; border-bottom:1px solid var(--line-soft)}
+.team-hd h3{font-size:20px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--tc)}
+.team-hd .n{font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
+.avg{text-align:right; line-height:1}
+.avg b{font-family:"Barlow Condensed",sans-serif; font-size:29px; font-variant-numeric:tabular-nums}
+.avg span{display:block; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-3); margin-top:3px}
+.bar{height:4px; background:var(--surface-2)}
+.bar i{display:block; height:100%; background:var(--tc); border-radius:0 2px 2px 0}
+.team ul{list-style:none; margin:0; padding:6px 13px 12px}
+.team li{display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px dotted var(--line-soft); font-size:14.5px}
+.team li:last-child{border-bottom:none}
+.team li em{font-style:normal; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.team li b{font-family:"IBM Plex Mono",monospace; font-weight:500; font-variant-numeric:tabular-nums; color:var(--ink-2)}
+.bench{border-style:dashed}
+.bench .team-hd h3{color:var(--ink-2)}
+
+.sheet{margin-top:14px; display:none}
+.sheet.on{display:block}
+details{margin-top:14px; border-top:1px solid var(--line-soft); padding-top:12px}
+summary{cursor:pointer; font-size:13px; color:var(--ink-2); list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+ "; color:var(--accent); font-weight:600}
+details[open] summary::before{content:"− "}
+details .card-bd{padding:12px 0 0}
+footer{margin-top:26px; font-size:12.5px; color:var(--ink-3); text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+/* estado da sincronia */
+.sync{display:inline-flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--line);
+  border-radius:999px; padding:6px 13px; font-size:12.5px; color:var(--ink-2); box-shadow:var(--shadow)}
+.sync i{width:8px; height:8px; border-radius:50%; background:var(--ink-3); flex:none; font-style:normal}
+.sync.ok i{background:var(--good)}
+.sync.saving i{background:var(--vivid); animation:pulsa 1.1s ease-in-out infinite}
+.sync.warn i{background:var(--warn)}
+.sync.err i{background:var(--danger)}
+@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.25}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<template id="ui">
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="net" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="2" y="12" width="44" height="24" fill="none" stroke="var(--line)" stroke-width="2"/>
+        <path d="M2 20h44M2 28h44M13 12v24M24 12v24M35 12v24" stroke="var(--line)" stroke-width="1.5"/>
+        <circle cx="34" cy="33" r="8.5" fill="var(--surface)" stroke="var(--vivid)" stroke-width="2"/>
+        <path d="M27 29c5 1 9 5 10 10M42 30c-4 2-6 6-6 11M31 25.5c2 4 7 6 11 5.5" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1><span class="h1-1">Entre</span> <span class="h1-2">Amigos</span></h1>
+        <p class="eyebrow">Vôlei</p>
+        <p class="tag">Cadastre o pessoal com nota, marque quem veio e sorteie times equilibrados.</p>
+      </div>
+    </div>
+    <div class="counts">
+      <div class="chip"><b id="c-total">0</b><span>cadastrados</span></div>
+      <div class="chip"><b id="c-pres">0</b><span>na quadra</span></div>
+      <div class="chip"><b id="c-media">—</b><span>média</span></div>
+      <div class="sync" id="sync"><i></i><span id="sync-txt">carregando…</span></div>
+    </div>
+  </header>
+
+  <div class="cols">
+    <!-- ELENCO -->
+    <section class="card">
+      <div class="card-hd">
+        <h2>Elenco</h2>
+        <span class="hint">nota de 0 a 10</span>
+      </div>
+      <div class="card-bd">
+        <form id="form-add" autocomplete="off">
+          <div class="form-row">
+            <div>
+              <label for="nome">Nome</label>
+              <input type="text" id="nome" placeholder="Ex.: Damazio" maxlength="28">
+            </div>
+            <div>
+              <label for="nota">Nota</label>
+              <input type="number" id="nota" value="6" min="0" max="10" step="0.5">
+            </div>
+          </div>
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary">Adicionar</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="b-todos">Marcar todos</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="b-nenhum">Desmarcar</button>
+          </div>
+          <p class="msg" id="msg-elenco" role="status"></p>
+        </form>
+
+        <ul class="roster" id="roster"></ul>
+        <p class="empty" id="vazio">Ninguém cadastrado ainda. Comece pelo primeiro nome — ou cole a lista inteira ali embaixo.</p>
+
+        <div class="row-actions">
+          <button type="button" class="btn btn-sm" id="b-link">Copiar link do grupo</button>
+          <span class="hint" id="hint-link">manda o elenco junto</span>
+        </div>
+        <div class="sheet" id="link-sheet">
+          <label for="link-txt">Copie e mande no grupo</label>
+          <textarea id="link-txt" readonly rows="3"></textarea>
+        </div>
+        <p class="msg" id="msg-link" role="status"></p>
+
+        <details id="colar">
+          <summary>Colar lista pronta</summary>
+          <div class="card-bd">
+            <p class="hint" style="margin:0 0 8px">Um por linha: <code>Nome 7.5</code> ou <code>Nome, 7.5</code>. Sem nota vira 6.</p>
+            <textarea id="bulk" placeholder="Damazio 8&#10;Iago, 6.5&#10;Renan 7"></textarea>
+            <div class="row-actions">
+              <button type="button" class="btn btn-sm" id="b-importar">Importar</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="b-limpar">Apagar elenco</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- SORTEIO -->
+    <div>
+      <section class="card">
+        <div class="card-hd">
+          <h2>Sorteio</h2>
+          <span class="hint" id="previsao">—</span>
+        </div>
+        <div class="card-bd">
+          <label>Jogadores por time</label>
+          <div class="sizes" id="sizes">
+            <button type="button" class="size" data-n="2"><b>2</b><span>dupla</span></button>
+            <button type="button" class="size" data-n="4"><b>4</b><span>quatro</span></button>
+            <button type="button" class="size" data-n="6"><b>6</b><span>quadra</span></button>
+            <button type="button" class="size" data-n="0"><b id="livre-n">5</b><span>outro</span></button>
+          </div>
+          <div class="form-row" id="livre-wrap" style="display:none; margin-bottom:14px">
+            <div>
+              <label for="livre">Quantos por time</label>
+              <input type="number" id="livre" min="1" max="12" step="1" value="5">
+            </div>
+          </div>
+          <label class="opt" for="sobra">
+            <input type="checkbox" id="sobra">
+            Distribuir quem sobrar nos times em vez de deixar de fora
+          </label>
+          <button type="button" class="btn btn-primary btn-wide" id="b-sortear">Sortear times</button>
+          <p class="msg" id="msg-sorteio" role="status"></p>
+        </div>
+      </section>
+
+      <section class="card" id="res-card" style="display:none">
+        <div class="card-hd">
+          <h2>Times</h2>
+          <div style="display:flex; gap:8px">
+            <button type="button" class="btn btn-sm" id="b-copiar">Copiar</button>
+            <button type="button" class="btn btn-sm" id="b-resortear">Sortear de novo</button>
+          </div>
+        </div>
+        <div class="card-bd">
+          <div class="summary" id="summary"></div>
+          <div class="teams" id="teams"></div>
+          <div class="sheet" id="sheet">
+            <label for="sheet-txt">Copie daqui</label>
+            <textarea id="sheet-txt" readonly rows="8"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer id="rodape">O elenco fica salvo neste navegador. Cada sorteio embaralha de novo e busca a menor diferença entre as médias.</footer>
+</div>
+</template>
+
+<script type="application/json" id="dados">{"players":[],"perTeam":6,"custom":5,"spread":false,"result":null,"atualizadoEm":null}</script>
+
+<script id="js">
+(function(){
+  "use strict";
+
+  var LOCAL_KEY = "volei-entre-amigos.local.v1";
+  var DRAFT_KEY = "volei-entre-amigos.rascunho";
+  var FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">'
+    + '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+    + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">';
+  var LETRAS = "ABCDEFGHIJ";
+  var SITE = "https://iagorochanascimentoirn-dev.github.io/volei-entre-amigos/";
+
+  function $(id){ return document.getElementById(id); }
+
+  /* a interface vive num <template>: o documento publicado carrega o mesmo molde */
+  $("app").appendChild($("ui").content.cloneNode(true));
+
+  /* ---------- estado ---------- */
+  var modo = "local";   // local | shared | readonly
+  var ns = null;        // namespace da capability artifact
+  var estado = normalizar(lerEmbutido());
+
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+  function clampNota(v){
+    var n = parseFloat(v);
+    if(isNaN(n)) n = 6;
+    return Math.min(10, Math.max(0, Math.round(n*2)/2));
+  }
+  function fmt(n){ return (Math.round(n*10)/10).toFixed(1).replace(".", ","); }
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c];
+    });
+  }
+
+  function lerEmbutido(){
+    try{ return JSON.parse($("dados").textContent); }catch(e){ return null; }
+  }
+  function normalizar(d){
+    var e = { players:[], perTeam:6, custom:5, spread:false, result:null, atualizadoEm:null };
+    if(!d || typeof d !== "object") return e;
+    if(Array.isArray(d.players)){
+      e.players = d.players
+        .filter(function(p){ return p && typeof p.nome === "string" && p.nome.trim(); })
+        .slice(0, 200)
+        .map(function(p){
+          return { id: p.id || uid(), nome: String(p.nome).slice(0,28),
+                   nota: clampNota(p.nota), presente: p.presente !== false };
+        });
+    }
+    if(typeof d.perTeam === "number") e.perTeam = d.perTeam;
+    if(typeof d.custom === "number") e.custom = Math.min(12, Math.max(1, Math.round(d.custom)));
+    if(typeof d.spread === "boolean") e.spread = d.spread;
+    if(d.result && Array.isArray(d.result.times)) e.result = d.result;
+    if(typeof d.atualizadoEm === "string") e.atualizadoEm = d.atualizadoEm;
+    return e;
+  }
+
+  /* ---------- documento publicado ---------- */
+  function docHtml(){
+    var dados = JSON.stringify(estado).replace(/</g, "\\u003c");
+    return '<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n'
+      + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+      + '<title>Vôlei Entre Amigos</title>\n' + FONTS + '\n'
+      + '<style id="css">' + $("css").textContent + '</style>\n</head>\n<body>\n'
+      + '<div id="app"></div>\n'
+      + '<template id="ui">' + $("ui").innerHTML + '</template>\n'
+      + '<script type="application/json" id="dados">' + dados + '<\/script>\n'
+      + '<script id="js">' + $("js").textContent + '<\/script>\n'
+      + '</body>\n</html>';
+  }
+
+  /* ---------- gravação ---------- */
+  var timer = null, publicando = false, denovo = false, atraso = 1400, falhas = 0;
+
+  function persist(imediato){
+    estado.atualizadoEm = new Date().toISOString();
+    if(modo === "shared"){
+      if(timer) clearTimeout(timer);
+      sinal("saving", "salvando para o grupo…");
+      timer = setTimeout(enviar, imediato ? 150 : atraso);
+    }else{
+      try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(estado)); }catch(e){}
+    }
+  }
+
+  function enviar(){
+    timer = null;
+    if(publicando){ denovo = true; return; }
+    publicando = true;
+    guardarRascunho();
+    ns.publish(docHtml()).then(function(){
+      publicando = false; falhas = 0;
+      sinal("ok", "salvo para o grupo");
+      if(denovo){ denovo = false; persist(true); }
+    }, function(err){
+      publicando = false;
+      var c = (err && err.code) || "upstream_error";
+      if(c === "conflict"){
+        sinal("saving", "alguém salvou antes — atualizando…");
+        return;                       // a página recarrega sozinha na versão vencedora
+      }
+      if(c === "rate_limited"){
+        atraso = Math.min(20000, atraso * 2);
+        sinal("warn", "salvando com calma…");
+        persist(false);
+        return;
+      }
+      if(c === "not_writer" || c === "not_granted" || c === "consent_required" ||
+         c === "not_declared" || c === "capability_disabled" || c === "capability_removed"){
+        virarConvidado();
+        return;
+      }
+      if(c === "upstream_error" && falhas < 1){
+        falhas++;
+        sinal("warn", "tentando de novo…");
+        setTimeout(enviar, 700 + Math.random() * 800);
+        return;
+      }
+      if(c === "too_large"){ sinal("err", "elenco grande demais para salvar"); return; }
+      sinal("err", "não deu para salvar — mudanças ficam neste aparelho");
+      modo = "local";
+      try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(estado)); }catch(e){}
+    });
+  }
+
+  function virarConvidado(){
+    modo = "readonly";
+    sinal("warn", "você está como convidado");
+    rodape("Você abriu como convidado: dá para sortear à vontade, mas as mudanças ficam só neste aparelho. Peça acesso de edição para salvar para o grupo.");
+    try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(estado)); }catch(e){}
+  }
+
+  function sinal(classe, texto){
+    var el = $("sync");
+    el.className = "sync " + classe;
+    $("sync-txt").textContent = texto;
+  }
+  function rodape(texto){ $("rodape").textContent = texto; }
+
+  /* rascunhos sobrevivem ao recarregamento que todo publish provoca */
+  function guardarRascunho(){
+    try{
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        nome: $("nome").value, nota: $("nota").value, bulk: $("bulk").value
+      }));
+    }catch(e){}
+  }
+  function lerRascunho(){
+    try{
+      var d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
+      if(!d) return;
+      if(d.nome) $("nome").value = d.nome;
+      if(d.nota) $("nota").value = d.nota;
+      if(d.bulk){ $("bulk").value = d.bulk; $("colar").open = true; }
+    }catch(e){}
+  }
+
+  /* ---------- elenco dentro do endereço ---------- */
+  function compacto(){
+    var idx = {};
+    var p = estado.players.map(function(pl, i){ idx[pl.nome] = i; return [pl.nome, pl.nota, pl.presente ? 1 : 0]; });
+    var o = { p: p, t: estado.perTeam, c: estado.custom, s: estado.spread ? 1 : 0 };
+    var r = estado.result;
+    if(r && r.times && r.times.length){
+      var inteiro = true;
+      var pos = function(x){ if(!(x.nome in idx)){ inteiro = false; return 0; } return idx[x.nome]; };
+      var times = r.times.map(function(t){ return t.map(pos); });
+      var banco = (r.banco || []).map(pos);
+      if(inteiro){ o.r = times; o.b = banco; }   // sorteio só viaja se todo mundo ainda está no elenco
+    }
+    return o;
+  }
+
+  function paraLink(){
+    var json = JSON.stringify(compacto());
+    var b64 = btoa(unescape(encodeURIComponent(json)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    var base = SITE || (location.origin + location.pathname);
+    return base + "#e=" + b64;
+  }
+
+  function doLink(txt){
+    try{
+      var b64 = txt.replace(/-/g, "+").replace(/_/g, "/");
+      var o = JSON.parse(decodeURIComponent(escape(atob(b64))));
+      if(!o || !Array.isArray(o.p) || !o.p.length) return null;
+      var e = normalizar({
+        players: o.p.map(function(a){ return { nome: a[0], nota: a[1], presente: a[2] !== 0 }; }),
+        perTeam: o.t, custom: o.c, spread: o.s === 1
+      });
+      if(Array.isArray(o.r) && o.r.length){
+        var snap = function(i){ var pl = e.players[i]; return pl ? { nome: pl.nome, nota: pl.nota } : null; };
+        var times = o.r.map(function(t){ return t.map(snap).filter(Boolean); })
+                       .filter(function(t){ return t.length; });
+        if(times.length) e.result = { times: times, banco: (o.b || []).map(snap).filter(Boolean) };
+      }
+      e.atualizadoEm = new Date().toISOString();
+      return e;
+    }catch(err){ return null; }
+  }
+
+  /* ---------- elenco ---------- */
+  function presentes(){ return estado.players.filter(function(p){ return p.presente; }); }
+
+  function addPlayer(nome, nota){
+    nome = String(nome).trim().replace(/\s+/g," ").slice(0,28);
+    if(!nome) return "vazio";
+    var existe = estado.players.some(function(p){ return p.nome.toLowerCase() === nome.toLowerCase(); });
+    if(existe) return "repetido";
+    estado.players.push({ id: uid(), nome: nome, nota: clampNota(nota), presente: true });
+    return null;
+  }
+
+  function renderRoster(){
+    var ul = $("roster");
+    var lista = estado.players.slice().sort(function(a,b){ return a.nome.localeCompare(b.nome,"pt-BR"); });
+    ul.innerHTML = "";
+    lista.forEach(function(p){
+      var li = document.createElement("li");
+      li.className = "pl" + (p.presente ? "" : " out");
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = p.presente;
+      cb.setAttribute("aria-label", "Presença de " + p.nome);
+      cb.addEventListener("change", function(){
+        p.presente = cb.checked;
+        li.className = "pl" + (p.presente ? "" : " out");
+        refresh(); persist(false);
+      });
+
+      var nm = document.createElement("span");
+      nm.className = "pl-name"; nm.textContent = p.nome; nm.title = "Clique para marcar presença";
+      nm.addEventListener("click", function(){ cb.checked = !cb.checked; cb.dispatchEvent(new Event("change")); });
+
+      var nt = document.createElement("input");
+      nt.type = "number"; nt.min = "0"; nt.max = "10"; nt.step = "0.5"; nt.value = p.nota;
+      nt.setAttribute("aria-label", "Nota de " + p.nome);
+      nt.addEventListener("change", function(){
+        p.nota = clampNota(nt.value); nt.value = p.nota;
+        refresh(); persist(false);
+      });
+
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "btn btn-ghost btn-sm"; rm.textContent = "✕";
+      rm.setAttribute("aria-label", "Remover " + p.nome);
+      rm.addEventListener("click", function(){
+        estado.players = estado.players.filter(function(x){ return x.id !== p.id; });
+        renderRoster(); refresh(); persist(true);
+      });
+
+      li.appendChild(cb); li.appendChild(nm); li.appendChild(nt); li.appendChild(rm);
+      ul.appendChild(li);
+    });
+    $("vazio").style.display = estado.players.length ? "none" : "block";
+  }
+
+  /* ---------- topo e previsão ---------- */
+  function tamanhoTime(){
+    return estado.perTeam === 0 ? Math.max(1, parseInt(estado.custom, 10) || 1) : estado.perTeam;
+  }
+
+  function refresh(){
+    var pres = presentes();
+    $("c-total").textContent = estado.players.length;
+    $("c-pres").textContent = pres.length;
+    var soma = pres.reduce(function(s,p){ return s + p.nota; }, 0);
+    $("c-media").textContent = pres.length ? fmt(soma / pres.length) : "—";
+
+    var n = tamanhoTime();
+    var times = n > 0 ? Math.floor(pres.length / n) : 0;
+    var sobra = times > 0 ? pres.length - times * n : pres.length;
+    var prev;
+    if(times < 2){
+      prev = pres.length ? "faltam jogadores para 2 times" : "ninguém na quadra";
+    }else if(sobra === 0){
+      prev = times + " times de " + n;
+    }else if(estado.spread){
+      prev = times + " times, " + sobra + (sobra === 1 ? " com 1 a mais" : " deles com 1 a mais");
+    }else{
+      prev = times + " times de " + n + " · " + sobra + (sobra === 1 ? " reserva" : " reservas");
+    }
+    $("previsao").textContent = prev;
+    $("b-sortear").disabled = times < 2;
+  }
+
+  /* ---------- sorteio ---------- */
+  function shuffle(a){
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function media(t){ return t.reduce(function(s,p){ return s + p.nota; }, 0) / t.length; }
+  function spreadOf(times){
+    var mn = Infinity, mx = -Infinity;
+    for(var i = 0; i < times.length; i++){
+      var m = media(times[i]);
+      if(m < mn) mn = m;
+      if(m > mx) mx = m;
+    }
+    return mx - mn;
+  }
+
+  function polir(times){
+    for(var passo = 0; passo < 60; passo++){
+      var melhor = spreadOf(times), mov = null;
+      for(var i = 0; i < times.length; i++){
+        for(var j = i + 1; j < times.length; j++){
+          for(var a = 0; a < times[i].length; a++){
+            for(var b = 0; b < times[j].length; b++){
+              if(times[i][a].nota === times[j][b].nota) continue;
+              var pa = times[i][a], pb = times[j][b];
+              times[i][a] = pb; times[j][b] = pa;
+              var s = spreadOf(times);
+              times[i][a] = pa; times[j][b] = pb;
+              if(s < melhor - 1e-9){ melhor = s; mov = [i,a,j,b]; }
+            }
+          }
+        }
+      }
+      if(!mov) break;
+      var t = times[mov[0]][mov[1]];
+      times[mov[0]][mov[1]] = times[mov[2]][mov[3]];
+      times[mov[2]][mov[3]] = t;
+    }
+    return times;
+  }
+
+  function tentativa(pool, n, distribuirSobra){
+    var jog = shuffle(pool.slice());
+    var qtdTimes = Math.floor(jog.length / n);
+    var tamanhos = [], i;
+    for(i = 0; i < qtdTimes; i++) tamanhos.push(n);
+    var banco = [];
+    var resto = jog.length - qtdTimes * n;
+    if(distribuirSobra){
+      for(i = 0; i < resto; i++) tamanhos[i % qtdTimes] += 1;
+    }else{
+      banco = jog.splice(0, resto);   // quem fica de fora sai no sorteio, sem olhar nota
+    }
+
+    var ordem = shuffle(tamanhos.map(function(_, k){ return k; }));
+    var times = tamanhos.map(function(){ return []; });
+    var ranked = jog.slice().sort(function(a,b){ return b.nota - a.nota; });
+    var dir = 1, idx = 0;
+    ranked.forEach(function(p){
+      var guard = 0;
+      while(times[ordem[idx]].length >= tamanhos[ordem[idx]] && guard++ < ordem.length * 2){
+        idx += dir;
+        if(idx >= ordem.length){ idx = ordem.length - 1; dir = -1; }
+        else if(idx < 0){ idx = 0; dir = 1; }
+      }
+      times[ordem[idx]].push(p);
+      idx += dir;
+      if(idx >= ordem.length){ idx = ordem.length - 1; dir = -1; }
+      else if(idx < 0){ idx = 0; dir = 1; }
+    });
+
+    polir(times);
+    times.forEach(function(t){ shuffle(t); });
+    return { times: times, banco: banco, spread: spreadOf(times) };
+  }
+
+  function sortear(){
+    var pool = presentes().map(function(p){ return { nome: p.nome, nota: p.nota }; });
+    var n = tamanhoTime();
+    if(Math.floor(pool.length / n) < 2) return null;
+
+    var melhor = null, empates = 1;
+    for(var r = 0; r < 60; r++){
+      var t = tentativa(pool, n, estado.spread);
+      if(!melhor || t.spread < melhor.spread - 1e-9){ melhor = t; empates = 1; }
+      else if(Math.abs(t.spread - melhor.spread) <= 1e-9){
+        empates++;
+        if(Math.random() < 1 / empates) melhor = t;   // entre igualmente equilibrados, um ao acaso
+      }
+    }
+    return { times: melhor.times, banco: melhor.banco };
+  }
+
+  /* ---------- resultado ---------- */
+  function renderResult(){
+    var r = estado.result;
+    var card = $("res-card");
+    if(!r || !r.times || !r.times.length){ card.style.display = "none"; return; }
+    card.style.display = "";
+
+    var medias = r.times.map(media);
+    var geral = medias.reduce(function(s,m){ return s+m; },0) / medias.length;
+    var dif = Math.max.apply(null, medias) - Math.min.apply(null, medias);
+
+    $("summary").innerHTML =
+      '<div class="chip"><b>' + r.times.length + '</b><span>times</span></div>' +
+      '<div class="chip"><b>' + fmt(geral) + '</b><span>média geral</span></div>' +
+      '<div class="balance' + (dif > 0.5 ? " mid" : "") + '"><i></i>diferença entre times: <b>' + fmt(dif) + '</b></div>';
+
+    var box = $("teams");
+    box.innerHTML = "";
+    r.times.forEach(function(t, k){
+      var m = medias[k];
+      var el = document.createElement("article");
+      el.className = "team";
+      el.style.setProperty("--tc", "var(--t" + (k % 6 + 1) + ")");
+      el.innerHTML =
+        '<div class="team-hd"><div><h3>Time ' + LETRAS[k] + '</h3>' +
+        '<div class="n">' + t.length + (t.length === 1 ? " jogador" : " jogadores") + '</div></div>' +
+        '<div class="avg"><b>' + fmt(m) + '</b><span>média</span></div></div>' +
+        '<div class="bar"><i style="width:' + (m/10*100).toFixed(1) + '%"></i></div>' +
+        "<ul>" + t.map(function(p){
+          return "<li><em>" + esc(p.nome) + "</em><b>" + fmt(p.nota) + "</b></li>";
+        }).join("") + "</ul>";
+      box.appendChild(el);
+    });
+
+    if(r.banco && r.banco.length){
+      var b = document.createElement("article");
+      b.className = "team bench";
+      b.style.setProperty("--tc", "var(--ink-3)");
+      b.innerHTML =
+        '<div class="team-hd"><div><h3>Fora</h3><div class="n">' + r.banco.length +
+        (r.banco.length === 1 ? " reserva" : " reservas") + '</div></div></div>' +
+        "<ul>" + r.banco.map(function(p){
+          return "<li><em>" + esc(p.nome) + "</em><b>" + fmt(p.nota) + "</b></li>";
+        }).join("") + "</ul>";
+      box.appendChild(b);
+    }
+    $("sheet").classList.remove("on");
+  }
+
+  function textoResultado(){
+    var r = estado.result;
+    if(!r) return "";
+    var linhas = r.times.map(function(t,k){
+      return "Time " + LETRAS[k] + " (média " + fmt(media(t)) + ")\n" +
+        t.map(function(p){ return "  " + p.nome + " " + fmt(p.nota); }).join("\n");
+    });
+    if(r.banco && r.banco.length){
+      linhas.push("Fora\n" + r.banco.map(function(p){ return "  " + p.nome + " " + fmt(p.nota); }).join("\n"));
+    }
+    return "Vôlei Entre Amigos\n\n" + linhas.join("\n\n");
+  }
+
+  /* ---------- eventos ---------- */
+  $("form-add").addEventListener("submit", function(e){
+    e.preventDefault();
+    var msg = $("msg-elenco");
+    var erro = addPlayer($("nome").value, $("nota").value);
+    if(erro === "vazio"){ msg.className = "msg err"; msg.textContent = "Escreva o nome antes de adicionar."; $("nome").focus(); return; }
+    if(erro === "repetido"){ msg.className = "msg err"; msg.textContent = "Esse nome já está no elenco."; $("nome").select(); return; }
+    msg.className = "msg"; msg.textContent = "";
+    $("nome").value = ""; $("nome").focus();
+    renderRoster(); refresh(); persist(true);
+  });
+
+  $("nome").addEventListener("input", guardarRascunho);
+  $("bulk").addEventListener("input", guardarRascunho);
+
+  $("b-todos").addEventListener("click", function(){
+    estado.players.forEach(function(p){ p.presente = true; });
+    renderRoster(); refresh(); persist(true);
+  });
+  $("b-nenhum").addEventListener("click", function(){
+    estado.players.forEach(function(p){ p.presente = false; });
+    renderRoster(); refresh(); persist(true);
+  });
+
+  $("b-importar").addEventListener("click", function(){
+    var txt = $("bulk").value, msg = $("msg-elenco");
+    var novos = 0, pulados = 0;
+    txt.split(/\r?\n/).forEach(function(linha){
+      if(!linha.trim()) return;
+      var m = linha.match(/^\s*(.+?)\s*[,;\t]?\s*(\d{1,2}(?:[.,]\d+)?)?\s*$/);
+      if(!m){ pulados++; return; }
+      var nota = m[2] ? m[2].replace(",", ".") : 6;
+      if(addPlayer(m[1], nota) === null) novos++; else pulados++;
+    });
+    $("bulk").value = "";
+    msg.className = novos ? "msg ok" : "msg err";
+    msg.textContent = novos
+      ? novos + (novos === 1 ? " jogador adicionado" : " jogadores adicionados") + (pulados ? " · " + pulados + " ignorado(s): nome repetido ou linha vazia" : "")
+      : "Nenhum nome novo nessa lista.";
+    renderRoster(); refresh(); persist(true);
+  });
+
+  $("b-limpar").addEventListener("click", function(){
+    if(!estado.players.length) return;
+    if(!confirm("Apagar os " + estado.players.length + " jogadores do elenco?")) return;
+    estado.players = []; estado.result = null;
+    renderRoster(); refresh(); renderResult(); persist(true);
+  });
+
+  function setSize(n){
+    estado.perTeam = n;
+    Array.prototype.forEach.call($("sizes").children, function(b){
+      b.setAttribute("aria-pressed", String(parseInt(b.dataset.n,10) === n));
+    });
+    $("livre-wrap").style.display = n === 0 ? "grid" : "none";
+    refresh();
+  }
+  Array.prototype.forEach.call($("sizes").children, function(b){
+    b.addEventListener("click", function(){ setSize(parseInt(b.dataset.n, 10)); persist(false); });
+  });
+  $("livre").addEventListener("input", function(){
+    var v = Math.min(12, Math.max(1, parseInt($("livre").value, 10) || 1));
+    estado.custom = v; $("livre-n").textContent = v; refresh(); persist(false);
+  });
+  $("sobra").addEventListener("change", function(){
+    estado.spread = $("sobra").checked; refresh(); persist(false);
+  });
+
+  function rodar(){
+    var msg = $("msg-sorteio");
+    var r = sortear();
+    if(!r){
+      msg.className = "msg err";
+      msg.textContent = "Precisa de gente para pelo menos 2 times. Marque mais jogadores ou diminua o time.";
+      return;
+    }
+    msg.className = "msg"; msg.textContent = "";
+    estado.result = r;
+    renderResult();
+    $("res-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    persist(true);
+  }
+  $("b-sortear").addEventListener("click", rodar);
+  $("b-resortear").addEventListener("click", rodar);
+
+  $("b-link").addEventListener("click", function(){
+    var msg = $("msg-link");
+    if(!estado.players.length){
+      msg.className = "msg err";
+      msg.textContent = "Cadastre alguém antes de gerar o link.";
+      return;
+    }
+    var url = paraLink(), btn = $("b-link");
+    function fallback(){
+      $("link-sheet").classList.add("on");
+      $("link-txt").value = url;
+      $("link-txt").select();
+      msg.className = "msg";
+      msg.textContent = "Copie o endereço acima e mande no grupo.";
+    }
+    try{
+      navigator.clipboard.writeText(url).then(function(){
+        btn.textContent = "Link copiado";
+        msg.className = "msg ok";
+        msg.textContent = "Quem abrir esse link já vê o elenco" + (estado.result ? " e os times." : ".");
+        setTimeout(function(){ btn.textContent = "Copiar link do grupo"; }, 2200);
+      }, fallback);
+    }catch(e){ fallback(); }
+  });
+
+  $("b-copiar").addEventListener("click", function(){
+    var txt = textoResultado(), sheet = $("sheet"), btn = $("b-copiar");
+    function fallback(){
+      sheet.classList.add("on");
+      $("sheet-txt").value = txt;
+      $("sheet-txt").select();
+      btn.textContent = "Copiar";
+    }
+    try{
+      navigator.clipboard.writeText(txt).then(function(){
+        btn.textContent = "Copiado";
+        setTimeout(function(){ btn.textContent = "Copiar"; }, 1600);
+      }, fallback);
+    }catch(e){ fallback(); }
+  });
+
+  /* ---------- início ---------- */
+  function pintar(){
+    $("livre").value = estado.custom;
+    $("livre-n").textContent = estado.custom;
+    $("sobra").checked = estado.spread;
+    setSize(estado.perTeam);
+    renderRoster();
+    renderResult();
+    refresh();
+  }
+
+  function usarLocal(){
+    modo = "local";
+    try{
+      var salvo = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null");
+      if(salvo){
+        var meu = normalizar(salvo);
+        // o elenco do documento manda, a menos que este aparelho tenha algo mais novo
+        if(!estado.atualizadoEm || (meu.atualizadoEm && meu.atualizadoEm > estado.atualizadoEm)){
+          estado = meu;
+          pintar();
+        }
+      }
+    }catch(e){}
+    sinal("local", "só neste aparelho");
+    rodape("Este navegador não está sincronizando: o elenco fica salvo só neste aparelho.");
+  }
+
+  var doEndereco = null;
+  if(location.hash.indexOf("#e=") === 0){
+    doEndereco = doLink(location.hash.slice(3));
+    if(doEndereco){
+      estado = doEndereco;
+      try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    }
+  }
+
+  pintar();
+  lerRascunho();
+  if(doEndereco){
+    var m = $("msg-elenco");
+    m.className = "msg ok";
+    m.textContent = "Elenco carregado pelo link: " + estado.players.length + " jogadores.";
+  }else if(location.hash.indexOf("#e=") === 0){
+    var m2 = $("msg-elenco");
+    m2.className = "msg err";
+    m2.textContent = "Esse link veio quebrado — peça outro para quem mandou.";
+  }
+
+  if(window.claude && typeof window.claude.use === "function"){
+    sinal("saving", "conectando ao grupo…");
+    window.claude.use("artifact").then(function(cap){
+      if(!cap){ usarLocal(); return; }
+      ns = cap; modo = "shared";
+      sinal("ok", "todo mundo vê esta lista");
+      rodape("O elenco e o último sorteio ficam salvos na própria página: quem abrir o link vê a mesma coisa.");
+      $("hint-link").textContent = "para quem não usa o Claude";
+    }, function(){ usarLocal(); });
+  }else{
+    usarLocal();
+  }
+})();
+
+</script>
+</body>
+</html>
